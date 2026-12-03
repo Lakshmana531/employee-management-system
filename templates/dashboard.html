@@ -187,6 +187,60 @@
         {% endif %}
     </div>
 </div>
+
+<!-- Live Audit & Activity Timeline Card -->
+<div class="card mt-6">
+    <div class="card-header">
+        <div class="card-header-title">
+            <i data-lucide="activity"></i>
+            <h3>Live Activity &amp; Audit Trail</h3>
+        </div>
+        <a href="{{ url_for('activity.index') }}" class="btn btn-outline btn-sm">
+            <span>View All Logs</span>
+            <i data-lucide="chevron-right"></i>
+        </a>
+    </div>
+    <div class="card-body p-0">
+        {% if recent_activities %}
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Action</th>
+                            <th>Resource</th>
+                            <th>Administrator</th>
+                            <th>Event Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for act in recent_activities %}
+                            <tr>
+                                <td style="white-space: nowrap; color: var(--color-slate-500); font-size: 0.825rem;">
+                                    {{ act.created_at }}
+                                </td>
+                                <td>
+                                    <span class="status-pill" style="font-size: 0.75rem; background: rgba(59, 130, 246, 0.1); color: #2563eb;">
+                                        {{ act.action }}
+                                    </span>
+                                </td>
+                                <td><span class="font-medium text-slate-800">{{ act.resource_type }}</span></td>
+                                <td>{{ act.admin_name }}</td>
+                                <td><span class="text-sm text-slate-700">{{ act.details }}</span></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state-box p-6">
+                <i data-lucide="history" class="empty-state-icon"></i>
+                <p class="empty-state-title">No Audit Events Yet</p>
+                <p class="empty-state-desc">Actions you take across the portal will be streamed here in real time.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
 {% endblock %}
 
 {% block scripts %}

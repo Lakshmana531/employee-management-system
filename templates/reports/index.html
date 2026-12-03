@@ -1,4 +1,4 @@
-﻿{% extends "base.html" %}
+{% extends "base.html" %}
 
 {% block title %}Analytics &amp; Reports{% endblock %}
 {% block page_title %}Reports &amp; Workforce Analytics{% endblock %}
@@ -95,6 +95,25 @@
     </div>
 </div>
 
+<!-- Department Payroll Comparison Chart Card -->
+<div class="card mb-6">
+    <div class="card-header">
+        <div class="card-header-title">
+            <i data-lucide="bar-chart-2"></i>
+            <h3>Department Compensation &amp; Payroll Comparison</h3>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if salary_summary %}
+            <div style="height: 280px; position: relative;">
+                <canvas id="deptPayrollChart"></canvas>
+            </div>
+        {% else %}
+            <p class="text-sm text-muted">No data available for charting.</p>
+        {% endif %}
+    </div>
+</div>
+
 <!-- Department Compensation Summary Table -->
 <div class="card">
     <div class="card-header">
@@ -156,4 +175,55 @@
         {% endif %}
     </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    const reportData = {{ report_chart_data | tojson }};
+    const chartCanvas = document.getElementById('deptPayrollChart');
+    if (chartCanvas && reportData && reportData.labels && reportData.labels.length > 0) {
+        new Chart(chartCanvas, {
+            type: 'bar',
+            data: {
+                labels: reportData.labels,
+                datasets: [
+                    {
+                        label: 'Total Annual Payroll ($)',
+                        data: reportData.payrolls,
+                        backgroundColor: 'rgba(59, 130, 246, 0.75)',
+                        borderColor: '#2563eb',
+                        borderWidth: 1,
+                        borderRadius: 6,
+                    },
+                    {
+                        label: 'Average Salary ($)',
+                        data: reportData.averages,
+                        backgroundColor: 'rgba(16, 185, 129, 0.75)',
+                        borderColor: '#059669',
+                        borderWidth: 1,
+                        borderRadius: 6,
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + Number(value).toLocaleString();
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: { position: 'top' }
+                }
+            }
+        });
+    }
+</script>
 {% endblock %}

@@ -1,4 +1,4 @@
-﻿"""
+"""
 Dashboard Blueprint
 Displays executive metrics, Chart.js visualizations, and recently added employees.
 """
@@ -8,6 +8,7 @@ from routes.auth import login_required
 from services.report_service import get_dashboard_stats
 from services.employee_service import get_recent_employees
 from services.department_service import get_all_departments
+from services.activity_service import get_recent_activities
 
 dashboard_bp = Blueprint('dashboard', __name__)
 
@@ -19,6 +20,7 @@ def index():
     """Renders the executive dashboard overview."""
     stats = get_dashboard_stats()
     recent_employees = get_recent_employees(limit=5)
+    recent_activities = get_recent_activities(limit=6)
     departments = get_all_departments()
 
     # Prepare data for Chart.js
@@ -39,6 +41,7 @@ def index():
         'dashboard.html',
         stats=stats,
         recent_employees=recent_employees,
+        recent_activities=recent_activities,
         departments=departments,
         chart_data=chart_data,
         currency_symbol=current_app.config.get('CURRENCY_SYMBOL', '$')

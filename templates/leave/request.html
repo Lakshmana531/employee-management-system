@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Apply for Time-Off{% endblock %}
+{% block page_title %}Submit Leave Application{% endblock %}
+{% block page_subtitle %}Record a formal absence or vacation request for workforce tracking{% endblock %}
+
+{% block content %}
+<div class="form-container" style="max-width: 750px;">
+    <div class="card">
+        <div class="card-header">
+            <div class="card-header-title">
+                <i data-lucide="calendar-plus"></i>
+                <h3>Leave Application Details</h3>
+            </div>
+            <a href="{{ url_for('leave.index') }}" class="btn btn-outline btn-sm">
+                <i data-lucide="arrow-left"></i>
+                <span>Back to Requests</span>
+            </a>
+        </div>
+
+        <div class="card-body">
+            <form action="{{ url_for('leave.request_leave') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <!-- Employee Selection -->
+                <div class="form-group mb-4">
+                    <label for="employee_id" class="form-label required">Select Employee</label>
+                    <div class="input-with-icon">
+                        <i data-lucide="user" class="input-icon"></i>
+                        <select id="employee_id" name="employee_id" class="form-control {% if errors.employee_id %}is-invalid{% endif %}" required>
+                            <option value="">-- Choose Team Member --</option>
+                            {% for emp in employees %}
+                                <option value="{{ emp.id }}" {% if form.employee_id|string == emp.id|string %}selected{% endif %}>
+                                    {{ emp.full_name }} &bull; {{ emp.department_name }} ({{ emp.job_title }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% if errors.employee_id %}
+                        <span class="form-error">{{ errors.employee_id }}</span>
+                    {% endif %}
+                </div>
+
+                <!-- Leave Category -->
+                <div class="form-group mb-4">
+                    <label for="leave_type" class="form-label required">Leave Classification</label>
+                    <div class="input-with-icon">
+                        <i data-lucide="tag" class="input-icon"></i>
+                        <select id="leave_type" name="leave_type" class="form-control {% if errors.leave_type %}is-invalid{% endif %}" required>
+                            <option value="">-- Select Category --</option>
+                            {% for lt in leave_types %}
+                                <option value="{{ lt }}" {% if form.leave_type == lt %}selected{% endif %}>
+                                    {{ lt }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% if errors.leave_type %}
+                        <span class="form-error">{{ errors.leave_type }}</span>
+                    {% endif %}
+                </div>
+
+                <!-- Dates Grid -->
+                <div class="form-row mb-4" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label for="start_date" class="form-label required">Commencement Date</label>
+                        <input type="date" id="start_date" name="start_date" class="form-control {% if errors.start_date %}is-invalid{% endif %}" value="{{ form.start_date or '' }}" required>
+                        {% if errors.start_date %}
+                            <span class="form-error">{{ errors.start_date }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="end_date" class="form-label required">Conclusion Date</label>
+                        <input type="date" id="end_date" name="end_date" class="form-control {% if errors.end_date %}is-invalid{% endif %}" value="{{ form.end_date or '' }}" required>
+                        {% if errors.end_date %}
+                            <span class="form-error">{{ errors.end_date }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Reason / Business Notes -->
+                <div class="form-group mb-6">
+                    <label for="reason" class="form-label required">Absence Reason &amp; Handover Notes</label>
+                    <textarea id="reason" name="reason" rows="4" class="form-control {% if errors.reason %}is-invalid{% endif %}" placeholder="State the objective for absence and operational coverage arrangements..." required>{{ form.reason or '' }}</textarea>
+                    {% if errors.reason %}
+                        <span class="form-error">{{ errors.reason }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i data-lucide="send"></i>
+                        <span>Submit for Authorization</span>
+                    </button>
+                    <a href="{{ url_for('leave.index') }}" class="btn btn-outline">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -16,6 +16,8 @@ from routes.employees import employees_bp
 from routes.departments import departments_bp
 from routes.reports import reports_bp
 from routes.settings import settings_bp
+from routes.activity import activity_bp
+from routes.leave import leave_bp
 from services.auth_service import create_admin, get_admin_by_id
 
 csrf = CSRFProtect()
@@ -48,6 +50,8 @@ def create_app(config_object=None):
     app.register_blueprint(departments_bp)
     app.register_blueprint(reports_bp)
     app.register_blueprint(settings_bp)
+    app.register_blueprint(activity_bp)
+    app.register_blueprint(leave_bp)
 
     # Register Custom Jinja2 Filters
     @app.template_filter('currency')

@@ -134,6 +134,11 @@ class Config:
     """Base Configuration Class."""
     SECRET_KEY = os.environ.get('SECRET_KEY', 'dev-insecure-secret-key-change-me')
     
+    # Database Engine Selection: 'auto', 'mysql', or 'sqlite'
+    # 'auto' attempts MySQL connection; if unavailable, falls back gracefully to SQLite.
+    DB_TYPE = os.environ.get('DB_TYPE', 'auto').lower()
+    SQLITE_PATH = os.environ.get('SQLITE_PATH', str(BASE_DIR / 'instance' / 'ems.db'))
+
     # Database Settings (supports DB_* vars or DATABASE_URL / MYSQL_URL)
     _host, _port, _user, _pass, _name = _resolve_database_config(is_production=False)
     DB_HOST = _host
@@ -179,7 +184,7 @@ class ProductionConfig(Config):
     """Production Configuration."""
     DEBUG = False
     TESTING = False
-    SESSION_COOKIE_SECURE = True
+    SESSION_COOKIE_SECURE = os.environ.get('SESSION_COOKIE_SECURE', 'true').lower() in ('true', '1', 'yes')
     
     # In production, fallback keys are rejected; SECRET_KEY must be provided via environment
     SECRET_KEY = os.environ.get('SECRET_KEY', '')

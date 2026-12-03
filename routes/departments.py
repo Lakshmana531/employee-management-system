@@ -1,4 +1,4 @@
-﻿"""
+"""
 Department Management Blueprint
 Handles department listing, additions, edits, and deletion protection rules.
 """
@@ -8,6 +8,7 @@ from services.department_service import (
     get_all_departments, get_department_by_id,
     create_department, update_department, delete_department
 )
+from services.activity_service import log_activity
 
 departments_bp = Blueprint('departments', __name__, url_prefix='/departments')
 
@@ -30,6 +31,7 @@ def add():
 
     success, new_id, err = create_department(name, description)
     if success:
+        log_activity("CREATE", "Department", new_id, f"Created department '{name}'")
         flash(f"Department '{name}' created successfully!", "success")
     else:
         flash(err or "Failed to create department.", "danger")
@@ -46,6 +48,7 @@ def edit(dept_id):
 
     success, err = update_department(dept_id, name, description)
     if success:
+        log_activity("UPDATE", "Department", dept_id, f"Updated department '{name}'")
         flash(f"Department '{name}' updated successfully!", "success")
     else:
         flash(err or "Failed to update department.", "danger")
@@ -62,6 +65,7 @@ def delete(dept_id):
     """
     success, err = delete_department(dept_id)
     if success:
+        log_activity("DELETE", "Department", dept_id, f"Deleted department ID #{dept_id}")
         flash("Department deleted successfully.", "success")
     else:
         flash(err, "warning")

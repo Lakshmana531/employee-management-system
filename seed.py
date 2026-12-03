@@ -261,6 +261,36 @@ def seed_admin(username=None, email=None, password=None, full_name=None):
         print(f"   Failed to create admin: {err}")
 
 
+def seed_leave_requests():
+    """Seeds realistic sample leave requests."""
+    print("-> Seeding sample leave requests...")
+    today = date.today()
+    sample_leaves = [
+        (1, 'Annual Leave', today + timedelta(days=10), today + timedelta(days=14), 5, 'Family vacation to Colorado.', 'Pending', None, None, None),
+        (2, 'Sick Leave', today - timedelta(days=5), today - timedelta(days=3), 3, 'Flu symptoms and medical recovery.', 'Approved', 'System Administrator', 'Medical certificate verified.', (today - timedelta(days=5)).isoformat()),
+        (3, 'Casual Leave', today + timedelta(days=2), today + timedelta(days=2), 1, 'Attending real estate appointment.', 'Approved', 'System Administrator', 'Approved, handover complete.', today.isoformat()),
+        (4, 'Parental Leave', today + timedelta(days=30), today + timedelta(days=60), 31, 'Paternity leave following birth.', 'Pending', None, None, None),
+        (5, 'Annual Leave', today - timedelta(days=20), today - timedelta(days=15), 6, 'Annual holiday trip.', 'Approved', 'System Administrator', 'Approved.', (today - timedelta(days=25)).isoformat()),
+        (6, 'Casual Leave', today - timedelta(days=10), today - timedelta(days=8), 3, 'Personal errand.', 'Rejected', 'System Administrator', 'Peak audit week; please reschedule.', (today - timedelta(days=10)).isoformat()),
+    ]
+
+    with get_db_cursor(commit=True) as cursor:
+        cursor.execute("SELECT COUNT(*) AS cnt FROM leave_requests")
+        res = cursor.fetchone()
+        if res and res.get('cnt', 0) > 0:
+            print("   Leave requests already present. Skipping.")
+            return
+
+        for emp_id, ltype, sdate, edate, days, reason, status, rby, rcomm, rat in sample_leaves:
+            cursor.execute("""
+                INSERT INTO leave_requests 
+                (employee_id, leave_type, start_date, end_date, days_count, reason, status, reviewed_by, review_comment, reviewed_at)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            """, [emp_id, ltype, sdate.isoformat(), edate.isoformat(), days, reason, status, rby, rcomm, rat])
+
+    print("   Done. Seeded sample leave requests.")
+
+
 def main():
     import os
     parser = argparse.ArgumentParser(description="EMS Database Initializer and Seeder")
@@ -297,6 +327,7 @@ def main():
         # 3. Seed Departments & Employees
         seed_departments()
         seed_employees()
+        seed_leave_requests()
 
     print("\n[SUCCESS] Seeding completed successfully!")
     print("You can now start the application.")

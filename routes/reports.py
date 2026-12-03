@@ -1,4 +1,4 @@
-﻿"""
+"""
 Reports & Analytics Blueprint
 Handles department metrics, payroll aggregations, and CSV exports.
 """
@@ -26,12 +26,19 @@ def index():
     # Calculate total company payroll
     total_payroll = sum(item['total_payroll'] for item in salary_summary)
 
+    report_chart_data = {
+        'labels': [item['department_name'] for item in salary_summary],
+        'payrolls': [float(item['total_payroll']) for item in salary_summary],
+        'averages': [float(item['avg_salary']) for item in salary_summary]
+    }
+
     return render_template(
         'reports/index.html',
         stats=stats,
         salary_summary=salary_summary,
         total_payroll=total_payroll,
         departments=departments,
+        report_chart_data=report_chart_data,
         currency_symbol=current_app.config.get('CURRENCY_SYMBOL', '$')
     )
 

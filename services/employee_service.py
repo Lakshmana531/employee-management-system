@@ -283,9 +283,9 @@ def create_employee(data):
             return True, new_id, None
     except DatabaseError as e:
         err_str = str(e).lower()
-        if 'duplicate entry' in err_str and 'email' in err_str:
+        if ('duplicate entry' in err_str or 'unique constraint failed' in err_str) and 'email' in err_str:
             return False, None, {'email': 'This email address is already registered to another employee.'}
-        if 'foreign key constraint' in err_str or 'fk_employee_department' in err_str:
+        if 'foreign key constraint' in err_str or 'fk_employee_department' in err_str or 'foreign key constraint failed' in err_str:
             return False, None, {'department_id': 'Selected department does not exist.'}
         return False, None, {'general': f'Database error: {e}'}
 
@@ -327,9 +327,9 @@ def update_employee(employee_id, data):
             return True, None
     except DatabaseError as e:
         err_str = str(e).lower()
-        if 'duplicate entry' in err_str and 'email' in err_str:
+        if ('duplicate entry' in err_str or 'unique constraint failed' in err_str) and 'email' in err_str:
             return False, {'email': 'This email address is already registered to another employee.'}
-        if 'foreign key constraint' in err_str or 'fk_employee_department' in err_str:
+        if 'foreign key constraint' in err_str or 'fk_employee_department' in err_str or 'foreign key constraint failed' in err_str:
             return False, {'department_id': 'Selected department does not exist.'}
         return False, {'general': f'Database error: {e}'}
 

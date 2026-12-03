@@ -1,0 +1,64 @@
+services:
+  # Web Application Container (Flask + Gunicorn)
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ems_web_app
+    restart: unless-stopped
+    command: >
+      sh -c "python seed.py &&
+             gunicorn --bind 0.0.0.0:5000 --workers 4 --threads 2 --timeout 60 app:app"
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+      - SESSION_COOKIE_SECURE=false
+      - DB_TYPE=mysql
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_USER=ems_user
+      - DB_PASSWORD=ems_secure_password
+      - DB_NAME=employee_db
+      - SECRET_KEY=prod-cryptographic-secret-key-ems-2026-production
+      - ADMIN_USERNAME=admin
+      - ADMIN_PASSWORD=Admin@Password123
+      - ADMIN_EMAIL=admin@ems.local
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - ems_network
+
+  # Database Container (MySQL 8.0)
+  db:
+    image: mysql:8.0
+    container_name: ems_mysql_db
+    restart: unless-stopped
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      - MYSQL_ROOT_PASSWORD=ems_root_password_change_in_prod
+      - MYSQL_DATABASE=employee_db
+      - MYSQL_USER=ems_user
+      - MYSQL_PASSWORD=ems_secure_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - ems_mysql_data:/var/lib/mysql
+      - ./schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "ems_user", "-pems_secure_password"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - ems_network
+
+networks:
+  ems_network:
+    driver: bridge
+
+volumes:
+  ems_mysql_data:
+    driver: local

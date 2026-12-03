@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -49,12 +49,20 @@
                     <i data-lucide="network"></i>
                     <span>Departments</span>
                 </a>
+                <a href="{{ url_for('leave.index') }}" class="nav-item {% if active_path.startswith('/leave') %}active{% endif %}">
+                    <i data-lucide="calendar"></i>
+                    <span>Time Off &amp; Leaves</span>
+                </a>
                 <a href="{{ url_for('reports.index') }}" class="nav-item {% if active_path.startswith('/reports') %}active{% endif %}">
                     <i data-lucide="bar-chart-3"></i>
                     <span>Reports</span>
                 </a>
 
                 <div class="menu-section-title">SYSTEM</div>
+                <a href="{{ url_for('activity.index') }}" class="nav-item {% if active_path.startswith('/activity') %}active{% endif %}">
+                    <i data-lucide="activity"></i>
+                    <span>Activity Logs</span>
+                </a>
                 <a href="{{ url_for('settings.index') }}" class="nav-item {% if active_path.startswith('/settings') %}active{% endif %}">
                     <i data-lucide="settings"></i>
                     <span>Settings & Status</span>

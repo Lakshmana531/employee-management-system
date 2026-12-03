@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}Bulk Employee Import{% endblock %}
+{% block page_title %}Bulk Employee Import{% endblock %}
+{% block page_subtitle %}Upload a standardized CSV spreadsheet to batch-import staff records{% endblock %}
+
+{% block content %}
+<div class="profile-container" style="max-width: 850px;">
+    <!-- Navigation Header -->
+    <div class="profile-header-actions mb-4">
+        <a href="{{ url_for('employees.list_employees') }}" class="btn btn-outline btn-sm">
+            <i data-lucide="arrow-left"></i>
+            <span>Back to Roster</span>
+        </a>
+        <a href="{{ url_for('employees.download_template') }}" class="btn btn-outline btn-sm">
+            <i data-lucide="download"></i>
+            <span>Download CSV Template</span>
+        </a>
+    </div>
+
+    <!-- Import Results (if submitted) -->
+    {% if imported is not none %}
+        <div class="card mb-6" style="border-left: 4px solid var(--color-blue-500);">
+            <div class="card-body">
+                <h3 class="font-semibold text-lg mb-2">Import Summary</h3>
+                <div class="detail-list mb-4">
+                    <div class="detail-item">
+                        <span class="detail-label">Successfully Created:</span>
+                        <span class="detail-value text-success font-semibold">{{ imported }} employee(s)</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Skipped / Failed:</span>
+                        <span class="detail-value text-danger font-semibold">{{ skipped }} row(s)</span>
+                    </div>
+                </div>
+
+                {% if row_errors %}
+                    <h4 class="font-semibold text-sm mb-2 text-danger">Issues Encountered:</h4>
+                    <div style="background: var(--color-slate-50); border: 1px solid var(--color-slate-200); border-radius: var(--radius-md); padding: 0.75rem; max-height: 200px; overflow-y: auto;">
+                        <ul class="text-xs text-danger" style="margin-left: 1.25rem;">
+                            {% for err in row_errors %}
+                                <li style="margin-bottom: 0.25rem;">{{ err }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+
+                <div class="mt-4">
+                    <a href="{{ url_for('employees.list_employees') }}" class="btn btn-primary btn-sm">
+                        <i data-lucide="users"></i>
+                        <span>View Updated Roster</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Upload Form Card -->
+    <div class="card mb-6">
+        <div class="card-header">
+            <div class="card-header-title">
+                <i data-lucide="upload-cloud"></i>
+                <h3>Upload CSV File</h3>
+            </div>
+        </div>
+        <div class="card-body">
+            <form action="{{ url_for('employees.import_csv') }}" method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="form-group mb-6">
+                    <label for="csv_file" class="form-label required">Select CSV Document</label>
+                    <input type="file" id="csv_file" name="csv_file" accept=".csv" class="form-control" required style="padding: 0.5rem;">
+                    <p class="text-xs text-muted mt-1">Accepts standard UTF-8 encoded comma-separated (.csv) files up to 10MB.</p>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i data-lucide="upload"></i>
+                        <span>Process &amp; Import Records</span>
+                    </button>
+                    <a href="{{ url_for('employees.list_employees') }}" class="btn btn-outline">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Instructions & Specifications Card -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-header-title">
+                <i data-lucide="info"></i>
+                <h3>CSV File Column Specifications</h3>
+            </div>
+        </div>
+        <div class="card-body">
+            <p class="text-sm text-muted mb-4">
+                Ensure your CSV file contains a header row matching the following column names:
+            </p>
+
+            <div class="table-responsive">
+                <table class="data-table" style="font-size: 0.825rem;">
+                    <thead>
+                        <tr>
+                            <th>Column Name</th>
+                            <th>Required?</th>
+                            <th>Format / Example</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>full_name</code></td>
+                            <td><span class="badge badge-primary">Required</span></td>
+                            <td>Jane Doe</td>
+                            <td>2 to 100 characters</td>
+                        </tr>
+                        <tr>
+                            <td><code>email</code></td>
+                            <td><span class="badge badge-primary">Required</span></td>
+                            <td>jane.doe@example.com</td>
+                            <td>Unique corporate email address</td>
+                        </tr>
+                        <tr>
+                            <td><code>job_title</code></td>
+                            <td><span class="badge badge-primary">Required</span></td>
+                            <td>Senior Product Designer</td>
+                            <td>Designation / role</td>
+                        </tr>
+                        <tr>
+                            <td><code>salary</code></td>
+                            <td><span class="badge badge-primary">Required</span></td>
+                            <td>95000</td>
+                            <td>Numeric compensation (USD)</td>
+                        </tr>
+                        <tr>
+                            <td><code>department</code></td>
+                            <td><span class="badge badge-neutral">Optional</span></td>
+                            <td>Engineering</td>
+                            <td>Matches existing department name</td>
+                        </tr>
+                        <tr>
+                            <td><code>joining_date</code></td>
+                            <td><span class="badge badge-neutral">Optional</span></td>
+                            <td>2026-04-01</td>
+                            <td>YYYY-MM-DD (defaults to today)</td>
+                        </tr>
+                        <tr>
+                            <td><code>phone</code></td>
+                            <td><span class="badge badge-neutral">Optional</span></td>
+                            <td>+1 (555) 019-2834</td>
+                            <td>Standard phone string</td>
+                        </tr>
+                        <tr>
+                            <td><code>status</code></td>
+                            <td><span class="badge badge-neutral">Optional</span></td>
+                            <td>Active or Inactive</td>
+                            <td>Defaults to Active</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

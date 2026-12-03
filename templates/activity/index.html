@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}Activity &amp; Audit Logs{% endblock %}
+{% block page_title %}System Audit Trail{% endblock %}
+{% block page_subtitle %}Governance, administrative action tracking, and event logs{% endblock %}
+
+{% block content %}
+<!-- Action Filter Card -->
+<div class="card mb-6">
+    <div class="card-body">
+        <form action="{{ url_for('activity.index') }}" method="GET" class="filter-form" style="align-items: center;">
+            <div class="filter-group flex-1">
+                <label for="action" class="filter-label">Filter by Action Type</label>
+                <select id="action" name="action" class="form-control" onchange="this.form.submit()">
+                    <option value="">All Actions ({{ pagination.total }} Total)</option>
+                    {% for at in action_types %}
+                        <option value="{{ at }}" {% if action_filter == at %}selected{% endif %}>
+                            {{ at }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-actions" style="margin-top: 1.5rem;">
+                {% if action_filter %}
+                    <a href="{{ url_for('activity.index') }}" class="btn btn-outline btn-sm">
+                        <i data-lucide="rotate-ccw"></i>
+                        <span>Clear Filter</span>
+                    </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Activity Log Table Card -->
+<div class="card">
+    <div class="card-header">
+        <div class="card-header-title">
+            <i data-lucide="history"></i>
+            <h3>Event Logs</h3>
+            <span class="badge badge-primary">{{ pagination.total }} Events</span>
+        </div>
+    </div>
+
+    <div class="card-body p-0">
+        {% if activities %}
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Action</th>
+                            <th>Resource</th>
+                            <th>Admin User</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for act in activities %}
+                            <tr>
+                                <td style="white-space: nowrap; color: var(--color-slate-500); font-size: 0.825rem;">
+                                    {{ act.created_at }}
+                                </td>
+                                <td>
+                                    {% if act.action == 'CREATE' %}
+                                        <span class="status-pill status-active" style="background: rgba(16, 185, 129, 0.1); color: #059669;">
+                                            <i data-lucide="plus-circle" style="width: 12px; height: 12px; margin-right: 4px;"></i> CREATE
+                                        </span>
+                                    {% elif act.action == 'UPDATE' %}
+                                        <span class="status-pill" style="background: rgba(59, 130, 246, 0.1); color: #2563eb;">
+                                            <i data-lucide="edit-2" style="width: 12px; height: 12px; margin-right: 4px;"></i> UPDATE
+                                        </span>
+                                    {% elif act.action == 'DELETE' %}
+                                        <span class="status-pill status-inactive" style="background: rgba(239, 68, 68, 0.1); color: #dc2626;">
+                                            <i data-lucide="trash-2" style="width: 12px; height: 12px; margin-right: 4px;"></i> DELETE
+                                        </span>
+                                    {% elif act.action == 'STATUS_CHANGE' %}
+                                        <span class="status-pill" style="background: rgba(245, 158, 11, 0.1); color: #d97706;">
+                                            <i data-lucide="refresh-cw" style="width: 12px; height: 12px; margin-right: 4px;"></i> STATUS
+                                        </span>
+                                    {% elif act.action == 'IMPORT' %}
+                                        <span class="status-pill" style="background: rgba(139, 92, 246, 0.1); color: #7c3aed;">
+                                            <i data-lucide="upload" style="width: 12px; height: 12px; margin-right: 4px;"></i> IMPORT
+                                        </span>
+                                    {% else %}
+                                        <span class="status-pill" style="background: rgba(100, 116, 139, 0.1); color: #475569;">
+                                            <i data-lucide="key" style="width: 12px; height: 12px; margin-right: 4px;"></i> {{ act.action }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="font-medium text-slate-800">{{ act.resource_type }}</span>
+                                    {% if act.resource_id %}
+                                        <span class="text-xs text-muted">#{{ act.resource_id }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="user-meta" style="display: flex; align-items: center; gap: 6px;">
+                                        <i data-lucide="user" style="width: 14px; height: 14px; color: var(--color-slate-400);"></i>
+                                        <span>{{ act.admin_name }}</span>
+                                    </div>
+                                </td>
+                                <td style="max-width: 450px;">
+                                    <span class="text-sm text-slate-700">{{ act.details }}</span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Server-Side Pagination Bar -->
+            {% if pagination.total_pages > 1 %}
+                <div class="pagination-wrapper">
+                    <div class="pagination-info">
+                        Showing page {{ pagination.page }} of {{ pagination.total_pages }} ({{ pagination.total }} records)
+                    </div>
+                    <div class="pagination-controls">
+                        {% if pagination.has_prev %}
+                            <a href="{{ url_for('activity.index', page=pagination.prev_num, action=action_filter) }}" class="btn-pagination">
+                                <i data-lucide="chevron-left"></i> Previous
+                            </a>
+                        {% else %}
+                            <span class="btn-pagination disabled">
+                                <i data-lucide="chevron-left"></i> Previous
+                            </span>
+                        {% endif %}
+
+                        <div class="pagination-pages">
+                            {% for p in range(1, pagination.total_pages + 1) %}
+                                {% if p == pagination.page %}
+                                    <span class="page-num active">{{ p }}</span>
+                                {% elif p == 1 or p == pagination.total_pages or (p >= pagination.page - 2 and p <= pagination.page + 2) %}
+                                    <a href="{{ url_for('activity.index', page=p, action=action_filter) }}" class="page-num">{{ p }}</a>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+
+                        {% if pagination.has_next %}
+                            <a href="{{ url_for('activity.index', page=pagination.next_num, action=action_filter) }}" class="btn-pagination">
+                                Next <i data-lucide="chevron-right"></i>
+                            </a>
+                        {% else %}
+                            <span class="btn-pagination disabled">
+                                Next <i data-lucide="chevron-right"></i>
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+
+        {% else %}
+            <div class="empty-state-box p-8">
+                <i data-lucide="history" class="empty-state-icon"></i>
+                <p class="empty-state-title">No Activity Logs Found</p>
+                <p class="empty-state-desc">Audit events will be recorded here automatically when administrative actions occur.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

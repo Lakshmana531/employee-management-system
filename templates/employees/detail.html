@@ -1,4 +1,4 @@
-﻿{% extends "base.html" %}
+{% extends "base.html" %}
 
 {% block title %}{{ employee.full_name }} - Profile{% endblock %}
 {% block page_title %}Employee Profile{% endblock %}
@@ -13,6 +13,13 @@
             <span>Back to Roster</span>
         </a>
         <div class="actions-group">
+            <form action="{{ url_for('employees.toggle_status', emp_id=employee.id) }}" method="POST" style="display: inline;" onsubmit="return confirm('Change status of {{ employee.full_name | escape }} to {{ 'Inactive' if employee.status == 'Active' else 'Active' }}?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-outline btn-sm">
+                    <i data-lucide="{{ 'user-x' if employee.status == 'Active' else 'user-check' }}"></i>
+                    <span>{{ 'Mark Inactive' if employee.status == 'Active' else 'Reactivate Employee' }}</span>
+                </button>
+            </form>
             <a href="{{ url_for('employees.edit', emp_id=employee.id) }}" class="btn btn-primary btn-sm">
                 <i data-lucide="edit-2"></i>
                 <span>Edit Profile</span>
@@ -114,6 +121,68 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Time-Off & Leave History Card -->
+    <div class="card mt-6">
+        <div class="card-header">
+            <div class="card-header-title">
+                <i data-lucide="calendar"></i>
+                <h3>Leave &amp; Time-Off History</h3>
+            </div>
+            <a href="{{ url_for('leave.request_leave') }}" class="btn btn-outline btn-sm">
+                <i data-lucide="plus"></i>
+                <span>Request Leave</span>
+            </a>
+        </div>
+        <div class="card-body p-0">
+            {% if leave_history %}
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Dates</th>
+                                <th>Duration</th>
+                                <th>Reason</th>
+                                <th>Status</th>
+                                <th>Decision Info</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for lh in leave_history %}
+                                <tr>
+                                    <td><span class="dept-tag">{{ lh.leave_type }}</span></td>
+                                    <td style="white-space: nowrap; font-size: 0.825rem;">
+                                        {{ lh.start_date | format_date }} &rarr; {{ lh.end_date | format_date }}
+                                    </td>
+                                    <td>{{ lh.days_count }} day{{ 's' if lh.days_count != 1 else '' }}</td>
+                                    <td style="max-width: 250px;"><span class="text-sm text-slate-700">{{ lh.reason | truncate(40) }}</span></td>
+                                    <td>
+                                        {% if lh.status == 'Pending' %}
+                                            <span class="status-pill" style="background: rgba(245, 158, 11, 0.1); color: #d97706;">Pending</span>
+                                        {% elif lh.status == 'Approved' %}
+                                            <span class="status-pill status-active">Approved</span>
+                                        {% elif lh.status == 'Rejected' %}
+                                            <span class="status-pill status-inactive">Rejected</span>
+                                        {% else %}
+                                            <span class="status-pill">{{ lh.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td style="font-size: 0.775rem; color: var(--color-slate-500);">
+                                        {{ lh.reviewed_by if lh.reviewed_by else 'Awaiting review' }}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="p-6 text-center text-muted text-sm">
+                    No time-off requests recorded for this employee.
+                </div>
+            {% endif %}
         </div>
     </div>
 

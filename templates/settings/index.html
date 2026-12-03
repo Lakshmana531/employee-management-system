@@ -1,4 +1,4 @@
-﻿{% extends "base.html" %}
+{% extends "base.html" %}
 
 {% block title %}System Settings &amp; Diagnostics{% endblock %}
 {% block page_title %}Settings &amp; Diagnostics{% endblock %}
@@ -37,8 +37,8 @@
                 </div>
                 {% if is_healthy %}
                     <div class="detail-item">
-                        <span class="detail-label">MySQL Server Version</span>
-                        <span class="detail-value">{{ db_info.version }}</span>
+                        <span class="detail-label">Database Engine</span>
+                        <span class="detail-value">{{ db_info.engine or 'Active Engine' }} ({{ db_info.version }})</span>
                     </div>
                     <div class="detail-item">
                         <span class="detail-label">Initialized Tables</span>

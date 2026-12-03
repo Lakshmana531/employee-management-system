@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: employee-management-system
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    healthCheckPath: /login
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: DB_TYPE
+        value: auto
+      - key: SECRET_KEY
+        generateValue: true

@@ -1,10 +1,11 @@
-﻿"""
+"""
 Authentication Blueprint
 Handles administrator login, logout, and session lifecycle.
 """
 from functools import wraps
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
 from services.auth_service import authenticate_admin
+from services.activity_service import log_activity
 
 auth_bp = Blueprint('auth', __name__)
 
@@ -46,6 +47,7 @@ def login():
             session.permanent = True
 
             flash(f"Welcome back, {admin['full_name']}!", "success")
+            log_activity("LOGIN", "Admin", admin['id'], f"Administrator '{admin['username']}' signed in.")
             
             # Avoid open redirect vulnerabilities
             if next_url and next_url.startswith('/'):
@@ -61,6 +63,7 @@ def login():
 @auth_bp.route('/logout', methods=['GET', 'POST'])
 def logout():
     """Terminates administrator session."""
+    log_activity("LOGOUT", "Admin", session.get('user_id'), "Administrator logged out.")
     session.clear()
     flash("You have been signed out successfully.", "info")
     return redirect(url_for('auth.login'))

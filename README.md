@@ -97,7 +97,28 @@ Company-wide payroll analysis (minimum, maximum, average salary, and total payro
 6. **Authentication & Session Security**:
    - Session-based administrator login with scrypt password hashing via Werkzeug.
    - CSRF protection enabled on all state-changing forms using Flask-WTF.
-   - Automatic connection teardown preventing dangling MySQL connections.
+   - Automatic connection teardown preventing dangling connections.
+
+7. **Time-Off & Leave Management (State Machine Workflow)**:
+   - Full absence approval lifecycle: `Pending` &rarr; `Approved` / `Rejected` state machine.
+   - Date validation, multi-category leave allocations, and business day calculation.
+   - Manager review workflow with decision notes, audit tracking, and active employee leave history.
+   - Real-time time-off metrics: Pending review count and active staff currently on leave.
+
+8. **Enterprise Audit & Activity Logging**:
+   - Traceability pipeline recording critical events: admin logins, employee mutations, status toggles, department changes, and imports.
+   - Dedicated Activity Log interface with action-type filtering (`LOGIN`, `CREATE`, `UPDATE`, `DELETE`, `STATUS_CHANGE`, `IMPORT`).
+   - Live activity stream widget integrated directly onto the Executive Dashboard.
+
+9. **Bulk CSV Employee Import**:
+   - Batch-onboard personnel via CSV with automated column normalization and department name matching.
+   - Pre-commit duplicate email detection and row-level validation reporting.
+   - Downloadable starter CSV template directly from the portal.
+
+10. **Containerization & CI/CD Pipeline**:
+    - Multi-stage production `Dockerfile` with non-root security.
+    - One-command `docker-compose.yml` spinning up web application and health-checked MySQL containers.
+    - GitHub Actions CI/CD pipeline (`.github/workflows/ci.yml`) running the 75-test automated test suite across Python versions.
 
 ---
 

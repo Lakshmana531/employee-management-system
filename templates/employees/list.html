@@ -1,4 +1,4 @@
-﻿{% extends "base.html" %}
+{% extends "base.html" %}
 
 {% block title %}Employee Roster{% endblock %}
 {% block page_title %}Employee Management{% endblock %}
@@ -99,6 +99,11 @@
             <span class="badge badge-primary">{{ pagination.total }} Total</span>
         </div>
         <div class="card-actions">
+            <!-- Bulk CSV Import -->
+            <a href="{{ url_for('employees.import_csv') }}" class="btn btn-outline btn-sm">
+                <i data-lucide="upload"></i>
+                <span>Import CSV</span>
+            </a>
             <!-- CSV Export with current filters -->
             <a href="{{ url_for('reports.export_employees', search=current_search, department=current_dept, status=current_status, start_date=current_start_date, end_date=current_end_date, sort_by=current_sort_by, sort_order=current_sort_order) }}" class="btn btn-outline btn-sm">
                 <i data-lucide="download"></i>
@@ -180,6 +185,12 @@
                                         <a href="{{ url_for('employees.edit', emp_id=emp.id) }}" class="btn-icon" title="Edit Employee">
                                             <i data-lucide="edit-2"></i>
                                         </a>
+                                        <form action="{{ url_for('employees.toggle_status', emp_id=emp.id) }}" method="POST" style="display: inline;" onsubmit="return confirm('Change status of {{ emp.full_name | escape }} to {{ 'Inactive' if emp.status == 'Active' else 'Active' }}?');">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn-icon text-amber" title="Toggle Status ({{ 'Deactivate' if emp.status == 'Active' else 'Activate' }})">
+                                                <i data-lucide="{{ 'user-x' if emp.status == 'Active' else 'user-check' }}"></i>
+                                            </button>
+                                        </form>
                                         <button type="button" class="btn-icon text-danger" title="Delete Employee"
                                                 onclick="confirmDelete('{{ emp.id }}', '{{ emp.full_name | escape }}')">
                                             <i data-lucide="trash-2"></i>
