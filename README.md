@@ -2,6 +2,9 @@
 
 A complete, production-grade, web-based Employee Management System built with **Python 3**, **Flask**, and **MySQL**, designed for modern HR administration with clean architecture, SaaS-inspired UI/UX, and strict data validation.
 
+> **Live Demo:** https://employee-management-system-2qrb.onrender.com  
+> **Demo Credentials:** Username `admin` | Password `Admin@Password123`
+
 ---
 
 ## Table of Contents
